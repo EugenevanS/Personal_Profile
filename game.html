@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ping pong scoreboard — track 1v1 and 2v2 table tennis matches." />
+    <title>Ping Pong Scoreboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="game.css" />
+    <script defer src="game.js"></script>
+  </head>
+  <body class="game-page">
+    <div class="bg"></div>
+
+    <header class="app-bar app-bar-top">
+      <div class="app-bar-inner container">
+        <button class="icon-btn" id="backBtn" aria-label="Back" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <h1 class="app-bar-title" id="appBarTitle">Ping Pong Scoreboard</h1>
+        <a class="icon-btn" href="index.html" aria-label="Back to profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="container app-main">
+      <section class="view" id="view-landing">
+        <div class="card hero-card">
+          <p class="eyebrow">Table Tennis</p>
+          <h2 class="landing-title">Keep score, settle the argument</h2>
+          <p class="landing-sub">
+            Track singles and doubles matches. Games are played to 11 points, win by 2, with the serve
+            swapping every 2 points.
+          </p>
+          <button class="btn primary btn-lg" id="startGameBtn">Start a game</button>
+        </div>
+
+        <div class="grid">
+          <section class="card">
+            <h2>1v1 singles</h2>
+            <p class="muted-text">Two players, one paddle each. Type in any names you like.</p>
+          </section>
+          <section class="card">
+            <h2>2v2 doubles</h2>
+            <p class="muted-text">Two teams of two. Serve rotates through all four players.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-setup" hidden>
+        <div class="card">
+          <h2>Match format</h2>
+          <div class="segmented" role="radiogroup" aria-label="Match format">
+            <button class="segment is-active" id="mode-1v1" role="radio" aria-checked="true" data-mode="1v1">1v1</button>
+            <button class="segment" id="mode-2v2" role="radio" aria-checked="false" data-mode="2v2">2v2</button>
+          </div>
+        </div>
+
+        <form class="card" id="setupForm" novalidate>
+          <h2>Players</h2>
+          <div class="team-setup">
+            <fieldset class="team-fields">
+              <legend>Team A</legend>
+              <label class="field">
+                <span class="field-label">Player 1</span>
+                <input class="input" type="text" id="a1" name="a1" placeholder="e.g. Eugene" autocomplete="off" maxlength="24" />
+              </label>
+              <label class="field" id="a2Field" hidden>
+                <span class="field-label">Player 2</span>
+                <input class="input" type="text" id="a2" name="a2" placeholder="e.g. Sam" autocomplete="off" maxlength="24" />
+              </label>
+            </fieldset>
+
+            <fieldset class="team-fields">
+              <legend>Team B</legend>
+              <label class="field">
+                <span class="field-label">Player 1</span>
+                <input class="input" type="text" id="b1" name="b1" placeholder="e.g. Alex" autocomplete="off" maxlength="24" />
+              </label>
+              <label class="field" id="b2Field" hidden>
+                <span class="field-label">Player 2</span>
+                <input class="input" type="text" id="b2" name="b2" placeholder="e.g. Jordan" autocomplete="off" maxlength="24" />
+              </label>
+            </fieldset>
+          </div>
+
+          <label class="field field-inline">
+            <span class="field-label">Points to win</span>
+            <input class="input input-sm" type="number" id="targetScore" value="11" min="1" max="99" step="1" />
+          </label>
+
+          <p class="form-error" id="setupError" role="alert" hidden></p>
+
+          <div class="cta-row">
+            <button class="btn primary" type="submit">Start match</button>
+            <button class="btn" type="button" id="cancelSetupBtn">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="view-match" hidden>
+        <div class="scoreboard">
+          <article class="card team-card" id="teamCardA">
+            <div class="team-head">
+              <h2 class="team-name" id="nameA">Team A</h2>
+              <span class="serve-badge" id="serveA" hidden>Serving</span>
+            </div>
+            <div class="score" id="scoreA">0</div>
+            <button class="btn primary btn-score" data-point="A">+1 point</button>
+            <button class="btn btn-sm" data-undo-team="A">−1</button>
+          </article>
+
+          <article class="card team-card" id="teamCardB">
+            <div class="team-head">
+              <h2 class="team-name" id="nameB">Team B</h2>
+              <span class="serve-badge" id="serveB" hidden>Serving</span>
+            </div>
+            <div class="score" id="scoreB">0</div>
+            <button class="btn primary btn-score" data-point="B">+1 point</button>
+            <button class="btn btn-sm" data-undo-team="B">−1</button>
+          </article>
+        </div>
+
+        <p class="match-status" id="matchStatus" role="status"></p>
+
+        <div class="card">
+          <div class="cta-row">
+            <button class="btn" id="undoBtn">Undo</button>
+            <button class="btn" id="resetBtn">Reset score</button>
+            <button class="btn" id="newMatchBtn">New match</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="app-bar app-bar-bottom" aria-label="Primary">
+      <div class="app-bar-inner container">
+        <button class="nav-btn is-active" id="navHome" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-btn" id="navPlay">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5l11 7-11 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Play</span>
+        </button>
+        <a class="nav-btn" href="index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>Profile</span>
+        </a>
+      </div>
+    </nav>
+  </body>
+</html>
